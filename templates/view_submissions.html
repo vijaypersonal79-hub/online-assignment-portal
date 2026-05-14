@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}View Submissions{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('submissions') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Submissions</p><h1>View Submissions</h1></div>
+      <div class="dashboard-user"><a href="/teacher/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    <form method="GET" style="display:flex;gap:12px;margin-bottom:20px;">
+      <select name="course" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- All Courses --</option>
+        {% for c in available_courses %}
+        <option {% if course==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="semester" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- All Semesters --</option>
+        {% for s in available_semesters %}
+        <option {% if semester==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div class="card" id="submissionTableWrapper">
+      {% if submissions %}
+      <table><thead><tr><th>Student Name</th><th>Course</th><th>Semester</th><th>Subject</th><th>Reg No</th><th>File</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in submissions %}
+        <tr>
+          <td>{{ s.student_name }}</td>
+          <td>{{ s.course or '-' }}</td>
+          <td>{{ s.semester }}</td>
+          <td>{{ s.subject or s.assignment_title or '-' }}</td>
+          <td>{{ s.reg_no }}</td>
+          <td>
+            {% if s.file_name %}
+            <a href="/view-file/{{ s.id }}" target="_blank" class="btn btn-secondary btn-small">View</a>
+            <a href="/download/{{ s.id }}" class="btn btn-secondary btn-small">Download</a>
+            {% else %}-{% endif %}
+          </td>
+          <td style="display:flex;gap:6px;">
+            <a href="/teacher/check-assignment?sid={{ s.id }}" class="btn btn-primary btn-small">Check</a>
+            <form method="POST" action="/teacher/submissions/delete/{{ s.id }}" onsubmit="return confirm('Delete this submission?')">
+              <button class="btn btn-danger btn-small" style="background:#e74c3c;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><span class="icon">📥</span><h4>No submissions yet</h4><p>Student submissions will appear here.</p></div>
+      {% endif %}
+    </div>
+  </div></main>
+</div>
+{% endblock %}

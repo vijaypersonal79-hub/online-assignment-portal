@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Login - Assignment Portal{% endblock %}
+{% block content %}
+<div class="login-page">
+  <section class="hero-panel">
+    <div class="hero-copy">
+      <p class="eyebrow">Welcome Back!</p>
+      <h1><span>Online Assignment Portal</span></h1>
+      <p class="hero-description">Manage your assignments, track progress, and achieve your academic goals effortlessly.</p>
+      <div class="hero-divider"></div>
+      <div class="hero-features">
+        <div class="feature-item">
+          <span class="feature-badge">✓</span>
+          <div>
+            <strong>Organized Assignments</strong>
+            <p>Keep all your tasks in one place.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-badge">⏱</span>
+          <div>
+            <strong>Track Progress</strong>
+            <p>Monitor your performance easily.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="feature-badge">🔔</span>
+          <div>
+            <strong>Stay Updated</strong>
+            <p>Get notified about important updates.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="card-heading">
+        <h2>Login</h2>
+        <p>Choose your role to continue</p>
+      </div>
+      {% if error %}
+      <div class="flash-msg flash-err">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" class="login-form" autocomplete="off" spellcheck="false">
+        <div class="role-picker">
+          <button type="button" class="role-btn active" data-role="student">
+            <span class="role-icon">🎓</span>
+            <span>Student</span>
+          </button>
+          <button type="button" class="role-btn" data-role="teacher">
+            <span class="role-icon">👩‍🏫</span>
+            <span>Teacher</span>
+          </button>
+          <button type="button" class="role-btn" data-role="admin">
+            <span class="role-icon">👑</span>
+            <span>Admin</span>
+          </button>
+        </div>
+        <input type="hidden" name="role" id="role-field" value="student" />
+
+        <label class="input-group admin-field" id="college-code-group" style="display:none;">
+          <span>College Code</span>
+          <div class="input-field">
+            <span class="input-icon">🏫</span>
+            <input name="college_code" type="text" placeholder="Enter your college code" autocomplete="off" />
+          </div>
+        </label>
+
+        <label class="input-group">
+          <span>Email Address</span>
+          <div class="input-field">
+            <span class="input-icon">✉</span>
+            <input name="email" type="email" placeholder="Enter your email" required autocomplete="off" spellcheck="false" />
+          </div>
+        </label>
+
+        <label class="input-group">
+          <span>Password</span>
+          <div class="input-field">
+            <span class="input-icon">🔒</span>
+            <input id="password-input" name="password" type="password" placeholder="Enter your password" required autocomplete="new-password" />
+            <button type="button" class="eye-toggle" aria-label="Toggle password visibility">👁️</button>
+          </div>
+        </label>
+
+        <div class="form-row">
+          <a href="{{ url_for('forgot_password') }}" class="link-muted">Forgot Password?</a>
+        </div>
+
+        <div class="button-row">
+          <button type="submit" class="btn btn-primary">Login</button>
+        </div>
+
+        <p class="signup-text" id="signup-link">Don't have an account? <a href="/signup">Register here</a></p>
+        <p class="signup-text" id="admin-signup-link" style="display:none;">Need an admin account? <a href="/admin-signup">Register as college admin</a></p>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Clear all form fields on page load
+  window.addEventListener('load', function() {
+    const emailInput = document.querySelector('input[name="email"]');
+    const passwordInput = document.getElementById('password-input');
+    const collegeCodeInput = document.querySelector('input[name="college_code"]');
+    
+    if (emailInput) emailInput.value = '';
+    if (passwordInput) passwordInput.value = '';
+    if (collegeCodeInput) collegeCodeInput.value = '';
+  });
+  
+  const roleButtons = document.querySelectorAll('.role-btn');
+  const roleField = document.getElementById('role-field');
+  const passwordInput = document.getElementById('password-input');
+  const eyeToggle = document.querySelector('.eye-toggle');
+  const signupLink = document.getElementById('signup-link');
+  const adminSignupLink = document.getElementById('admin-signup-link');
+  const collegeCodeGroup = document.getElementById('college-code-group');
+
+  roleButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      roleButtons.forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      roleField.value = btn.dataset.role;
+      if (btn.dataset.role === 'admin') {
+        signupLink.style.display = 'none';
+        adminSignupLink.style.display = 'block';
+        collegeCodeGroup.style.display = 'block';
+      } else if (btn.dataset.role === 'teacher') {
+        signupLink.style.display = 'none';
+        adminSignupLink.style.display = 'none';
+        collegeCodeGroup.style.display = 'none';
+      } else {
+        signupLink.style.display = 'block';
+        adminSignupLink.style.display = 'none';
+        collegeCodeGroup.style.display = 'none';
+      }
+    });
+  });
+
+  if (eyeToggle && passwordInput) {
+    eyeToggle.addEventListener('click', () => {
+      const visible = passwordInput.type === 'text';
+      passwordInput.type = visible ? 'password' : 'text';
+      eyeToggle.textContent = visible ? '👁️' : '🙈';
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% from "macros.html" import student_sidebar %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<style>
+.dashboard-notifications { margin: 20px 0; }
+.notification-banner {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.notification-icon { font-size: 24px; margin-right: 12px; }
+.notification-content h4 { margin: 0 0 8px 0; font-size: 16px; }
+.notification-content ul { margin: 0; padding-left: 20px; }
+.notification-content li { margin-bottom: 4px; }
+.notification-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  margin-left: auto;
+}
+</style>
+<div class="page" data-user-id="{{ u.id }}">
+  {{ student_sidebar('dashboard') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Student Portal</p><h1>Welcome, {{ u.name }}!</h1>
+        <p class="dashboard-description">Track your assignments, submissions, and academic progress.</p></div>
+      <div class="dashboard-user" style="display:flex;align-items:center;gap:8px;">
+        <button id="darkModeToggleBtn" class="dark-mode-toggle" title="Toggle Dark Mode">
+          <span id="darkModeIcon">🌙</span>
+        </button>
+        <a href="/student/profile" style="text-decoration:none;">
+          <div class="avatar" style="cursor:pointer;" title="Profile">{{ u.name[0].upper() }}</div></a>
+      </div>
+    </div>
+
+    <div class="dashboard-controls" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:flex-end;">
+      <div class="select-card" style="padding:16px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow-sm);">
+        <label>Course</label>
+        <div style="margin-top:10px;font-size:1rem;font-weight:600;color:var(--text);">{{ u.course or 'Not set' }}</div>
+      </div>
+      <div class="select-card" style="padding:16px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow-sm);">
+        <label>Semester</label>
+        <div style="margin-top:10px;font-size:1rem;font-weight:600;color:var(--text);">{{ semester or 'Not set' }}</div>
+      </div>
+    </div>
+
+    <div class="dashboard-stat-row">
+      <a href="/student/assignments?type=total" style="text-decoration:none;color:inherit;">
+        <div class="mini-card blue"><strong>{{ total }}</strong><span>Total Assignments</span></div></a>
+      <a href="/student/assignments?type=submitted" style="text-decoration:none;color:inherit;">
+        <div class="mini-card green"><strong>{{ sub_count }}</strong><span>Submitted</span></div></a>
+      <a href="/student/assignments?type=pending" style="text-decoration:none;color:inherit;">
+        <div class="mini-card orange"><strong>{{ pend_count }}</strong><span>Pending</span></div></a>
+    </div>
+    {% if notifications %}
+    <div class="dashboard-notifications">
+      <div class="notification-banner">
+        <div class="notification-icon">🔔</div>
+        <div class="notification-content">
+          <h4>New Notifications</h4>
+          <ul>
+            {% for n in notifications %}
+            <li>{{ n.message }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <button class="notification-close" onclick="markRead()">×</button>
+      </div>
+    </div>
+    <script>
+    function markRead() {
+      fetch('/student/mark-notifications-read', { method: 'POST' })
+        .then(() => document.querySelector('.dashboard-notifications').style.display='none');
+    }
+    </script>
+    {% endif %}
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="section-title"><h4>Recent Notifications</h4><small>Latest updates</small></div>
+        <div class="list-card">
+          {% if not semester or not u.course %}
+          <div class="empty-state"><span class="icon">📄</span><h4>Profile Required</h4><p>Update your course and semester in <a href="/student/profile">Profile</a> to see assignments.</p></div>
+          {% elif asgns %}
+            {% for a in asgns[:5] %}
+            <div class="list-item">
+              <div class="meta"><strong>{{ a.title }}</strong><small>Deadline: {{ a.deadline }}</small></div>
+              {% if a.id in submitted_ids %}
+              <span class="badge-pill green">Submitted</span>
+              {% if plag_scores.get(a.id) is not none %}
+              <br><small>Plagiarism: {{ "%.1f"|format(plag_scores[a.id]) }}% {{ get_plagiarism_label(plag_scores[a.id]) }}</small>
+              {% endif %}
+              {% if answer_labels.get(a.id) %}
+              <br><small>Answer: {{ answer_labels[a.id] }}</small>
+              {% endif %}
+              {% else %}
+              <span class="badge-pill blue">Pending</span>
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state"><span class="icon">📄</span><h4>No assignments yet</h4></div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title"><h4>Semester Details</h4><small>Student info</small></div>
+        <div class="list-card">
+          <div class="list-item"><div class="meta"><strong>Semester</strong><small>{{ semester or 'Not Selected' }}</small></div></div>
+          <div class="list-item"><div class="meta"><strong>Active Course</strong><small>{{ u.course or 'Not Set' }}</small></div></div>
+          <div class="list-item"><div class="meta"><strong>Register No</strong><small>{{ u.reg_no or 'Not Set' }}</small></div></div>
+        </div>
+      </div>
+    </div>
+  </div></main>
+</div>
+{% endblock %}

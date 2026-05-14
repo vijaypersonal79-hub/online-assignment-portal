@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="login-page signup-page">
+  <section class="login-panel signup-panel">
+    <div class="login-card signup-card">
+      <div class="login-header"><div><h2>Student Registration</h2><p>Create your account to start using the portal.</p></div></div>
+      {% if error %}<div class="flash-msg flash-err">{{ error }}</div>{% endif %}
+      <form method="POST" action="{{ url_for('signup') }}" class="login-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-column">
+            <label class="input-group"><span>Full Name</span>
+              <input name="name" type="text" placeholder="Your full name" pattern="[A-Za-z\s]+" title="Only alphabets are allowed" required autocomplete="off" value="{{ name|default('') }}"/>
+            </label>
+            <label class="input-group"><span>Email</span>
+              <input name="email" type="email" placeholder="you@example.com" required autocomplete="off" value="{{ email|default('') }}"/>
+            </label>
+            <label class="input-group"><span>Registration Number (USN)</span>
+              <input name="reg_no" type="text" placeholder="Enter registration number" required autocomplete="off" value="{{ reg_no|default('') }}"/>
+            </label>
+            <label class="input-group"><span>College</span>
+              <select name="college_id" id="college-select">
+                <option value="">-- Select Your College --</option>
+                {% for college in colleges %}
+                <option value="{{ college.id }}" {% if college_id|string == college.id|string %}selected{% endif %}>{{ college.name }} ({{ college.code }})</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="input-group"><span>College Code</span>
+              <input name="college_code" type="text" placeholder="Enter your college code" required autocomplete="off" id="college-code-display" value="{{ college_code|default('') }}" />
+            </label>
+          </div>
+          <div class="form-column">
+            <label class="input-group"><span>Password</span>
+              <div class="input-field">
+                <input name="password" type="password" placeholder="Create a password" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=\[\]{};':~`|,.<>?])" title="Password must contain uppercase, lowercase, and special characters" required autocomplete="new-password" id="password-input"/>
+                <button type="button" class="eye-toggle" aria-label="Toggle password visibility" id="password-eye">👁️</button>
+              </div>
+            </label>
+            <label class="input-group"><span>Contact Number (10 digits)</span>
+              <input name="contact" type="text" placeholder="Your 10-digit contact number" maxlength="10" pattern="[0-9]{10}" title="Contact must be exactly 10 numbers" autocomplete="off" value="{{ contact|default('') }}"/>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-wide">Create Account</button>
+        <p class="signup-text">Already have an account? <a href="/">Login here</a></p>
+      </form>
+      <div id="validation-messages" style="margin-top: 15px;"></div>
+    </div>
+  </section>
+</div>
+
+<style>
+  select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    background-color: white;
+  }
+  select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  }
+  .input-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-field input {
+    flex: 1;
+  }
+  .eye-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0 8px;
+    position: absolute;
+    right: 8px;
+  }
+  .eye-toggle:hover {
+    opacity: 0.7;
+  }
+  .validation-error {
+    color: #d9534f;
+    font-size: 13px;
+    margin-top: 5px;
+    padding: 8px;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    display: none;
+  }
+  .validation-error.show {
+    display: block;
+  }
+</style>
+
+<script>
+  const nameInput = document.querySelector('input[name="name"]');
+  const contactInput = document.querySelector('input[name="contact"]');
+  const passwordInput = document.getElementById('password-input');
+  const eyeToggle = document.getElementById('password-eye');
+  const collegeSelect = document.getElementById('college-select');
+  const collegeCodeDisplay = document.getElementById('college-code-display');
+  const validationMessages = document.getElementById('validation-messages');
+  
+  // Store college codes
+  const collegeData = {
+    {% for college in colleges %}
+    '{{ college.id }}': '{{ college.code }}',
+    {% endfor %}
+  };
+  
+  const codeToId = {
+    {% for college in colleges %}
+    '{{ college.code|lower }}': '{{ college.id }}',
+    {% endfor %}
+  };
+  
+  // Update college code display when college is selected
+  collegeSelect.addEventListener('change', function() {
+    if (this.value && collegeData[this.value]) {
+      collegeCodeDisplay.value = collegeData[this.value];
+    } else {
+      collegeCodeDisplay.value = '';
+    }
+  });
+  
+  // Try to select college by typed code
+  collegeCodeDisplay.addEventListener('input', function() {
+    const value = this.value.trim().toLowerCase();
+    if (value && codeToId[value]) {
+      collegeSelect.value = codeToId[value];
+    }
+  });
+  
+  // Full Name - Only alphabets allowed
+  nameInput.addEventListener('input', function() {
+    let value = this.value;
+    let cleaned = value.replace(/[0-9]/g, '');
+    
+    if (cleaned !== value) {
+      this.value = cleaned;
+      showMessage('nameError', '❌ Only alphabets are allowed in Full Name');
+    } else if (value.trim().length > 0) {
+      hideMessage('nameError');
+    }
+  });
+  
+  // Contact Number - Only 10 numbers allowed
+  contactInput.addEventListener('input', function() {
+    let value = this.value;
+    let cleaned = value.replace(/[^0-9]/g, '');
+    
+    if (cleaned.length > 10) {
+      cleaned = cleaned.substring(0, 10);
+    }
+    
+    if (cleaned !== value) {
+      this.value = cleaned;
+    }
+    
+    if (cleaned.length > 0 && cleaned.length < 10) {
+      showMessage('contactError', `⚠️ Contact must be exactly 10 digits (${cleaned.length}/10)`);
+    } else if (cleaned.length === 10) {
+      hideMessage('contactError');
+    }
+  });
+  
+  // Password eye toggle
+  if (eyeToggle && passwordInput) {
+    eyeToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      const visible = passwordInput.type === 'text';
+      passwordInput.type = visible ? 'password' : 'text';
+      eyeToggle.textContent = visible ? '👁️' : '🙈';
+    });
+  }
+  
+  function showMessage(id, message) {
+    let msgDiv = document.getElementById(id);
+    if (!msgDiv) {
+      msgDiv = document.createElement('div');
+      msgDiv.id = id;
+      msgDiv.className = 'validation-error';
+      validationMessages.appendChild(msgDiv);
+    }
+    msgDiv.textContent = message;
+    msgDiv.classList.add('show');
+    
+    setTimeout(() => {
+      msgDiv.classList.remove('show');
+    }, 3000);
+  }
+  
+  function hideMessage(id) {
+    let msgDiv = document.getElementById(id);
+    if (msgDiv) {
+      msgDiv.classList.remove('show');
+    }
+  }
+</script>
+
+{% endblock %}
+
+

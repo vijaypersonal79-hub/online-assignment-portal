@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}All Assignments{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('assignments') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Assignments</p><h1>All Assignments</h1></div>
+      <div class="dashboard-user"><a href="/teacher/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    <form method="GET" style="display:flex;gap:12px;margin-bottom:20px;">
+      <select name="course" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- All Courses --</option>
+        {% for c in available_courses %}
+        <option {% if course==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="semester" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- All Semesters --</option>
+        {% for s in available_semesters %}
+        <option {% if semester==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div class="card">
+      {% if assignments %}
+      <table><thead><tr><th>#</th><th>Title</th><th>Subject</th><th>Course</th><th>Semester</th><th>Due Date</th><th>Created</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ a.title }}</td><td>{{ a.subject }}</td>
+          <td>{{ a.course }}</td><td>{{ a.semester }}</td><td>{{ a.deadline }}</td><td>{{ a.created_at }}</td>
+          <td>
+            <a href="/teacher/edit-assignment/{{ a.id }}" style="margin-right:8px;text-decoration:none;" title="Edit">✏️</a>
+            <form method="POST" action="/teacher/assignments/delete/{{ a.id }}" onsubmit="return confirm('Delete this assignment?')" style="display:inline;">
+              <button class="btn btn-danger btn-small" style="background:#e74c3c;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><span class="icon">📄</span><h4>No assignments yet</h4><p>Created assignments will appear here.</p></div>
+      {% endif %}
+    </div>
+  </div></main>
+</div>
+{% endblock %}

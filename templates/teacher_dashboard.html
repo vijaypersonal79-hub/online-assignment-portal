@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<div class="page" data-user-id="{{ u.id }}">
+  {{ teacher_sidebar('dashboard') }}
+  <main class="main">
+    <div class="dashboard-shell">
+      <div class="dashboard-header">
+        <div>
+          <p class="page-meta">Teacher Dashboard</p>
+          <h1>Welcome, {{ u.name }}!</h1>
+          <p class="dashboard-description">Manage assignments, submissions, and student details.</p>
+        </div>
+        <div class="dashboard-user" style="display:flex;align-items:center;gap:8px;">
+          <button id="darkModeToggleBtn" class="dark-mode-toggle" title="Toggle Dark Mode">
+            <span id="darkModeIcon">🌙</span>
+          </button>
+          <a href="/teacher/profile" style="text-decoration:none;">
+            <div class="avatar" style="cursor:pointer;" title="Profile">{{ u.name[0].upper() }}</div>
+          </a>
+        </div>
+      </div>
+
+      <form method="GET" class="dashboard-controls" style="align-items:flex-end;gap:12px;">
+        <div class="select-card">
+          <label>Select Course</label>
+          <select name="course" onchange="this.form.submit()">
+            <option value="">-- Select --</option>
+            {% for c in available_courses %}
+            <option {% if course==c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="select-card">
+          <label>Select Semester</label>
+          <select name="semester" onchange="this.form.submit()">
+            <option value="">-- Select --</option>
+            {% for s in available_semesters %}
+            <option {% if semester==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+
+      <div class="dashboard-stat-row">
+        <a href="/teacher/assignments?course={{ course }}&semester={{ semester }}" class="mini-card blue">
+          <strong>{{ total }}</strong><span>Total Assignments</span>
+        </a>
+        <a href="/teacher/view-submissions?course={{ course }}&semester={{ semester }}" class="mini-card green">
+          <strong>{{ subs }}</strong><span>View Submissions</span>
+        </a>
+        <a href="/teacher/pending-submissions?course={{ course }}&semester={{ semester }}" class="mini-card orange">
+          <strong>{{ pend }}</strong><span>Pending Assignments</span>
+        </a>
+      </div>
+      {% if not course or not semester %}
+      <div style="margin:18px 0 0;padding:16px;border-radius:16px;background:rgba(79,70,229,0.08);color:#1f2937;">
+        Select a course and semester above to load your assignments and student submissions for your own class.
+      </div>
+      {% endif %}
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="section-title"><h4>Upcoming Deadlines</h4><small>Assignments</small></div>
+          <div class="list-card">
+            {% if not course or not semester %}
+              <div class="empty-state"><span class="icon">📅</span><h4>Select Course & Semester</h4></div>
+            {% elif asgns %}
+              {% for a in asgns %}
+              <div class="list-item">
+                <div class="meta"><strong>{{ a.title }}</strong><small>Due: {{ a.deadline }}</small></div>
+                <span class="badge-pill blue">Active</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty-state"><span class="icon">📅</span><h4>No assignments yet</h4></div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h4>Recent Submissions</h4><small>Students</small></div>
+          <div class="list-card">
+            {% if not course or not semester %}
+              <div class="empty-state"><span class="icon">📄</span><h4>Select Course & Semester</h4></div>
+            {% elif rsubs %}
+              {% for s in rsubs %}
+              <div class="list-item">
+                <div class="meta"><strong>{{ s.student_name }}</strong><small>{{ s.reg_no }}</small></div>
+                <span class="badge-pill green">Submitted</span>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty-state"><span class="icon">📄</span><h4>No submissions yet</h4></div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

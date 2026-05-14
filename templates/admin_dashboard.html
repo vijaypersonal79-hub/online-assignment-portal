@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_sidebar %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page" data-user-id="{{ u.id }}">
+  {{ admin_sidebar('dashboard') }}
+  <main class="main">
+    <div class="dashboard-shell">
+      <div class="dashboard-header">
+        <div>
+          <p class="page-meta">Admin Dashboard</p>
+          <h1>Welcome, {{ u.name }}!</h1>
+          <p class="dashboard-description">Manage all users, assignments, and system overview.</p>
+        </div>
+        <div class="dashboard-user" style="display:flex;align-items:center;gap:8px;">
+          <button id="darkModeToggleBtn" class="dark-mode-toggle" title="Toggle Dark Mode">
+            <span id="darkModeIcon">🌙</span>
+          </button>
+          <a href="/admin/profile" style="text-decoration:none;">
+            <div class="avatar" style="cursor:pointer;" title="Profile">{{ u.name[0].upper() }}</div>
+          </a>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 30px; align-items: flex-start;">
+        <!-- Main Content -->
+        <div style="flex: 1;">
+          <div class="dashboard-stat-row" style="gap: 20px; margin-bottom: 30px;">
+            <a href="/admin/users" class="mini-card blue">
+              <strong>{{ total_users }}</strong><span>Total Users</span>
+            </a>
+            <a href="/admin/users?role=teacher" class="mini-card green">
+              <strong>{{ total_teachers }}</strong><span>Teachers</span>
+            </a>
+            <a href="/admin/users?role=student" class="mini-card orange">
+              <strong>{{ total_students }}</strong><span>Students</span>
+            </a>
+          </div>
+
+          <div class="dashboard-grid" style="gap: 25px;">
+            <div class="card">
+              <div class="section-title"><h4>Recent Users</h4><small>Latest registrations</small></div>
+              <div class="list-card">
+                {% if recent_users %}
+                  {% for user in recent_users %}
+                  <div class="list-item">
+                    <div class="meta"><strong>{{ user.name }}</strong><small>{{ user.email }}</small></div>
+                    <span class="badge-pill {% if user.role == 'admin' %}purple{% elif user.role == 'teacher' %}green{% else %}blue{% endif %}">{{ user.role.title() }}</span>
+                  </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="empty-state"><span class="icon">👥</span><h4>No users yet</h4></div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title"><h4>Recent Assignments</h4><small>Latest assignments created</small></div>
+              <div class="list-card">
+                {% if recent_assignments %}
+                  {% for a in recent_assignments %}
+                  <div class="list-item">
+                    <div class="meta"><strong>{{ a.title }}</strong><small>{{ a.teacher_name or 'Unknown' }}</small></div>
+                    <span class="badge-pill orange">Due: {{ a.deadline }}</span>
+                  </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="empty-state"><span class="icon">📄</span><h4>No assignments yet</h4></div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div style="flex: 0 0 300px; position: sticky; top: 20px;">
+          <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0;">
+            <div style="padding: 25px;">
+              <div style="margin-bottom: 25px; text-align: center;">
+                <h3 style="margin: 0 0 8px 0; font-size: 32px;">📚</h3>
+                <p style="margin: 0; font-size: 15px; font-weight: 600;">Assignments & Submissions</p>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 15px;">
+                <a href="/admin/assignments" style="background: rgba(255,255,255,0.2); padding: 14px; border-radius: 8px; text-decoration: none; color: white; text-align: center; font-weight: 500; transition: background 0.3s; hover: background rgba(255,255,255,0.3);">
+                  📄 {{ total_assignments }} Assignments
+                </a>
+                <a href="/admin/submissions" style="background: rgba(255,255,255,0.2); padding: 14px; border-radius: 8px; text-decoration: none; color: white; text-align: center; font-weight: 500; transition: background 0.3s;">
+                  📤 {{ total_submissions }} Submissions
+                </a>
+                <a href="/admin/submissions" style="background: rgba(255,255,255,0.2); padding: 14px; border-radius: 8px; text-decoration: none; color: white; text-align: center; font-weight: 500; transition: background 0.3s;">
+                  ⭐ {{ pending_grades }} Pending Grades
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

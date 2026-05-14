@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Create Assignment{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('create') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Create</p><h1>Create Assignment</h1>
+        <p class="dashboard-description">Publish new assignments with file upload.</p></div>
+      <div class="dashboard-user"><a href="/teacher/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    {% if error %}<div class="flash-msg flash-err">{{ error }}</div>{% endif %}
+    <div class="card">
+      <div class="section-title"><h4>Assignment Details</h4></div>
+      <form method="POST" enctype="multipart/form-data" class="form-grid">
+        <div class="select-card">
+          <label>Select Course</label>
+          <select name="course" required>
+            <option value="">-- Select --</option>
+            {% for c in available_courses %}
+            <option {% if request.form.get('course')==c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="select-card">
+          <label>Select Semester</label>
+          <select name="semester" required>
+            <option value="">-- Select --</option>
+            {% for s in available_semesters %}
+            <option {% if request.form.get('semester')==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div><label>Subject</label><input name="subject" type="text" placeholder="Enter subject" required/></div>
+        <div><label>Deadline</label><input name="deadline" type="date" required/></div>
+        <div class="form-grid-full"><label>Description</label>
+          <textarea name="description" rows="4" placeholder="Assignment instructions..."></textarea></div>
+        <div class="form-grid-full" style="display:flex;align-items:center;gap:16px;border:1px solid #e1e4e8;padding:15px;border-radius:8px;">
+          <div style="flex:1"><label>Choose File</label><input name="file" type="file" style="margin-top:6px;"/></div>
+          <button class="btn btn-primary btn-pill" type="submit">Upload Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div></main>
+</div>
+{% endblock %}

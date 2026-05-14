@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import student_sidebar %}
+{% block title %}View Assignment{% endblock %}
+{% block content %}
+<div class="page">
+  {{ student_sidebar('assignments') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Assignment Details</p><h1>{{ assignment.title }}</h1></div>
+      <div class="dashboard-user"><a href="/student/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><h4>Assignment Information</h4></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div><strong>Subject:</strong> {{ assignment.subject }}</div>
+        <div><strong>Course:</strong> {{ assignment.course }}</div>
+        <div><strong>Semester:</strong> {{ assignment.semester }}</div>
+        <div><strong>Due Date:</strong> {{ assignment.deadline }}</div>
+        <div><strong>Teacher:</strong> {{ assignment.teacher_name or 'Unknown' }}</div>
+        <div><strong>Created:</strong> {{ assignment.created_date }}</div>
+      </div>
+      {% if assignment.description %}
+      <div style="margin-top:20px;">
+        <strong>Description:</strong>
+        <div style="margin-top:8px;padding:12px;background:#f8f9fa;border-radius:8px;">{{ assignment.description|replace('\n','<br>')|safe }}</div>
+      </div>
+      {% endif %}
+      {% if assignment.file_name and assignment.file_data %}
+      <div style="margin-top:20px;">
+        <strong>Attached File:</strong>
+        <div style="margin-top:8px;">
+          <a href="/download/assignment/{{ assignment.id }}" class="btn btn-primary">Download {{ assignment.file_name }}</a>
+        </div>
+      </div>
+      {% elif assignment.file_name %}
+      <div style="margin-top:20px;">
+        <strong>Attached File:</strong>
+        <div style="margin-top:8px; color:#d97706;">The teacher attached a file name, but the file content is unavailable.</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div style="margin-top:20px;text-align:center;">
+      <a href="{{ url_for('student_assignments') }}" class="btn btn-secondary">Back to Assignments</a>
+    </div>
+  </div></main>
+</div>
+{% endblock %}

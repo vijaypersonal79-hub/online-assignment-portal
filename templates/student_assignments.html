@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "macros.html" import student_sidebar %}
+{% block title %}My Assignments{% endblock %}
+{% block content %}
+<div class="page">
+  {{ student_sidebar('assignments') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Assignments</p>
+        <h1>{% if typ=='submitted' %}Submitted{% elif typ=='pending' %}Pending{% else %}Total{% endif %} Assignments</h1></div>
+      <div class="dashboard-user"><a href="/student/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <a href="/student/assignments?type=total" class="btn {% if typ=='total' %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+      <a href="/student/assignments?type=pending" class="btn {% if typ=='pending' %}btn-primary{% else %}btn-secondary{% endif %}">Pending</a>
+      <a href="/student/assignments?type=submitted" class="btn {% if typ=='submitted' %}btn-primary{% else %}btn-secondary{% endif %}">Submitted</a>
+    </div>
+
+    <div class="card">
+      {% if not semester %}
+      <div class="empty-state"><span class="icon">⚠️</span><h4>No Semester Set</h4>
+        <p>Please update your <a href="/student/profile">profile</a> with your course and semester first.</p></div>
+      {% elif display %}
+      <p style="margin-bottom:12px;color:var(--muted);">Showing {{ display|length }} assignment(s) for {{ semester }}.</p>
+      <table><thead><tr><th>#</th><th>Title</th><th>Subject</th><th>Course</th><th>Teacher</th><th>Due Date</th><th>Assignment</th><th>Status</th><th>Plagiarism</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in display %}
+        {% set is_sub = a.id in submitted_ids %}
+        {% set sub_rec = subs_map.get(a.id) %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ a.title }}</td>
+          <td>{{ a.subject }}</td>
+          <td>{{ a.course }}</td>
+          <td>{{ a.teacher_name or 'Unknown' }}</td>
+          <td>{{ a.deadline }}</td>
+          <td>{% if a.file_name and a.file_data %}
+              <a href="/download/assignment/{{ a.id }}" download="{{ a.file_name }}" class="btn btn-secondary btn-small">Download Assignment</a>
+              {% else %}
+              <span class="badge-pill orange">No file</span>
+              {% endif %}
+          </td>
+          <td>{% if is_sub %}<span class="badge-pill green">Submitted</span>
+              {% else %}<span class="badge-pill orange">Pending</span>{% endif %}</td>
+          <td>{% if sub_rec and sub_rec.plagiarism_score is not none %}
+              <span class="badge-pill {% if sub_rec.plagiarism_score >= 60 %}red{% elif sub_rec.plagiarism_score >= 20 %}yellow{% else %}green{% endif %}">
+                {{ "%.1f"|format(sub_rec.plagiarism_score) }}% {{ get_plagiarism_label(sub_rec.plagiarism_score) }}
+              </span>
+              {% if sub_rec.matched_submission_id %}
+              <br><small>Matched: {{ sub_rec.matched_student_name or 'Unknown' }}</small>
+              {% endif %}
+              {% if sub_rec.ai_score is not none %}
+              <br><small>Answer: {{ get_answer_quality_label(sub_rec.ai_score) }} ({{ "%.0f"|format(sub_rec.ai_score) }}%)</small>
+              {% if sub_rec.ai_feedback %}
+              <br><small style="color: #666; font-size: 11px;">{{ sub_rec.ai_feedback }}</small>
+              {% endif %}
+              {% endif %}
+              {% else %}-{% endif %}</td>
+          <td>
+            {% if not is_sub %}
+            <div style="display:flex;gap:6px;align-items:center;">
+              <form id="file-form-{{ a.id }}" method="POST" action="/student/submit" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;">
+                <input type="hidden" name="assignment_id" value="{{ a.id }}"/>
+                <input type="hidden" name="assignment_title" value="{{ a.title }}"/>
+                <input type="hidden" name="subject" value="{{ a.subject }}"/>
+                <input type="hidden" name="course" value="{{ a.course }}"/>
+                <input type="hidden" name="semester" value="{{ a.semester }}"/>
+                <input type="file" name="file" id="file-input-{{ a.id }}" accept=".pdf" style="display:none;" onchange="submitStudentAssignment({{ a.id }})" />
+                <button class="btn btn-primary btn-small" type="button" onclick="triggerFilePicker({{ a.id }})">Submit</button>
+              </form>
+            </div>
+            {% elif sub_rec %}
+            <div style="display:flex;gap:6px;align-items:center;">
+              <form id="file-form-{{ a.id }}" method="POST" action="/student/submit" enctype="multipart/form-data" style="display:flex;gap:6px;align-items:center;">
+                <input type="hidden" name="assignment_id" value="{{ a.id }}"/>
+                <input type="hidden" name="assignment_title" value="{{ a.title }}"/>
+                <input type="hidden" name="subject" value="{{ a.subject }}"/>
+                <input type="hidden" name="course" value="{{ a.course }}"/>
+                <input type="hidden" name="semester" value="{{ a.semester }}"/>
+                <input type="file" name="file" id="file-input-{{ a.id }}" accept=".pdf" style="display:none;" onchange="submitStudentAssignment({{ a.id }})" />
+                <button class="btn btn-secondary btn-small" type="button" onclick="triggerFilePicker({{ a.id }})" title="Edit Submission">✏️</button>
+              </form>
+              <form method="POST" action="/student/submission/delete/{{ sub_rec.id }}" onsubmit="return confirm('Delete your submission?')" style="display:inline;">
+                <button class="btn btn-danger btn-small" type="submit">🗑️</button>
+              </form>
+            </div>
+            {% else %}<span class="badge-pill green">Done</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><span class="icon">📄</span><h4>No {{ typ }} assignments</h4>
+        <p>No {{ typ }} assignments for your course and semester.</p></div>
+      {% endif %}
+    </div>
+  </div></main>
+</div>
+
+<script>
+function triggerFilePicker(aid) {
+    const input = document.getElementById(`file-input-${aid}`);
+    if (input) {
+        input.click();
+    }
+}
+
+function submitStudentAssignment(aid) {
+    const input = document.getElementById(`file-input-${aid}`);
+    const form = document.getElementById(`file-form-${aid}`);
+    if (!input || !form) {
+        return;
+    }
+    if (!input.files || input.files.length === 0) {
+        return;
+    }
+    form.submit();
+}
+</script>
+
+{% endblock %}

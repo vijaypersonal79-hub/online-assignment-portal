@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Check Assignment{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('submissions') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Review</p><h1>Check Assignment</h1>
+        <p class="dashboard-description">Review submission, check plagiarism, and leave feedback.</p></div>
+      <div class="dashboard-user"><a href="/teacher/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    {% if sub %}
+    <div class="grid-2" style="align-items:stretch;">
+      <div class="card">
+        <div class="section-title"><h4>AI Plagiarism Check Results</h4><span>{{ orig }}% Original</span></div>
+        <div class="chart-ring" style="background:conic-gradient(var(--primary-color) {{ orig }}%, #eee 0);">
+          <span>{{ orig }}%</span>
+        </div>
+        <div style="margin-top:24px;">
+          <p>Our AI analyzed this submission. It is <strong>{{ orig }}% original</strong> and <strong>{{ plag }}% plagiarized</strong>.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title"><h4>Student</h4><span>{{ sub.student_name }}</span></div>
+        <div class="floating-card">
+          <div>
+            <div class="badge-pill">USN: {{ sub.reg_no }}</div>
+            <strong style="margin-top:16px;display:block;">{{ sub.student_email }}</strong>
+            <p style="color:var(--muted);margin:8px 0 0;">{{ sub.course }} - {{ sub.semester }}</p>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:18px;align-items:center;">
+              <span>{{ sub.file_name or 'No file' }}</span>
+              <div>
+                {% if sub.file_name %}
+                <a href="/view-file/{{ sub.id }}" target="_blank" class="btn btn-secondary btn-small">View</a>
+                <a href="/download/{{ sub.id }}" class="btn btn-secondary btn-small">Download</a>
+                {% endif %}
+              </div>
+            </div>
+            {% if sub.ai_score is not none or sub.ai_feedback %}
+            <div class="section-title"><h4>AI Answer Check</h4></div>
+            <div class="list-card" style="margin-bottom:18px;">
+              {% if sub.ai_score is not none %}
+              <div class="list-item"><div class="meta"><strong>AI Score</strong><small>{{ '%.1f'|format(sub.ai_score) }} / 100</small></div></div>
+              {% endif %}
+              {% if sub.ai_feedback %}
+              <div class="list-item"><div class="meta"><strong>AI Feedback</strong><small>{{ sub.ai_feedback }}</small></div></div>
+              {% endif %}
+            </div>
+            {% endif %}
+            <form method="POST">
+              <input type="hidden" name="sid" value="{{ sub.id }}"/>
+              <label>Marks (e.g. 42/50)</label>
+              <input id="marks" name="marks" type="text" placeholder="e.g. 42 or 42/50" required style="width:100%;padding:10px;border-radius:6px;border:1px solid #ddd;margin-top:4px;"/>
+              <label style="margin-top:16px;display:block;">Feedback</label>
+              <textarea id="feedback" name="feedback" rows="3" placeholder="Enter remarks for the student..." style="width:100%;padding:10px;border-radius:6px;border:1px solid #ddd;margin-top:4px;"></textarea>
+              <button class="btn btn-primary btn-pill" type="submit" style="margin-top:18px;">Submit Grade</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state"><span class="icon">📋</span><h4>No submission selected</h4>
+        <p>Go to <a href="/teacher/view-submissions">View Submissions</a> and click Check.</p></div>
+    </div>
+    {% endif %}
+  </div></main>
+</div>
+{% endblock %}

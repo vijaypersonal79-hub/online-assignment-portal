@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Submission Details{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('marks') }}
+  <main class="main">
+    <div class="dashboard-shell">
+      <div class="dashboard-header">
+        <div>
+          <p class="page-meta">Submission Details</p>
+          <h1>{{ submission.title }}</h1>
+        </div>
+        <div class="dashboard-user">
+          <a href="/teacher/profile" style="text-decoration:none;">
+            <div class="avatar" style="cursor:pointer;" title="Profile">{{ u.name[0].upper() }}</div>
+          </a>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:24px;">
+        <!-- Student Info Card -->
+        <div class="card" style="padding:20px;background:linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);border-left:4px solid var(--primary);">
+          <p style="color:var(--text-muted);font-size:12px;font-weight:600;margin-bottom:8px;text-transform:uppercase;">Student Information</p>
+          <h3 style="color:var(--primary);font-size:18px;font-weight:700;margin:0 0 12px;">{{ submission.name }}</h3>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="background:var(--info-soft);color:var(--info);padding:4px 8px;border-radius:4px;font-weight:600;font-size:12px;">USN: {{ submission.reg_no or '-' }}</span>
+          </div>
+          <p style="color:var(--text-secondary);font-size:13px;margin:0;">
+            <strong>Email:</strong> {{ submission.email }}
+          </p>
+        </div>
+
+        <!-- Assignment Info Card -->
+        <div class="card" style="padding:20px;background:linear-gradient(135deg, #d1fae5 0%, #dbeafe 100%);border-left:4px solid var(--success);">
+          <p style="color:var(--text-muted);font-size:12px;font-weight:600;margin-bottom:8px;text-transform:uppercase;">Assignment Details</p>
+          <h3 style="color:var(--success);font-size:18px;font-weight:700;margin:0 0 12px;">{{ submission.title }}</h3>
+          <p style="color:var(--text-secondary);font-size:13px;margin:0;">
+            <strong>Submitted:</strong> 
+            {% if submission.submitted_at %}
+              {{ submission.submitted_at }}
+            {% else %}
+              Not submitted
+            {% endif %}
+          </p>
+        </div>
+
+        <!-- Marks & Plagiarism Card -->
+        <div class="card" style="padding:20px;background:linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);border-left:4px solid var(--warning);">
+          <p style="color:var(--text-muted);font-size:12px;font-weight:600;margin-bottom:8px;text-transform:uppercase;">Marks & Plagiarism</p>
+          <div style="display:flex;gap:16px;">
+            <div>
+              <p style="color:var(--text-muted);font-size:12px;margin:0 0 6px;">Marks</p>
+              <h3 style="color:var(--warning);font-size:28px;font-weight:700;margin:0;">
+                {{ submission.marks if submission.marks else '-' }}
+              </h3>
+            </div>
+            <div style="border-left:1px solid rgba(0,0,0,0.1);padding-left:16px;">
+              <p style="color:var(--text-muted);font-size:12px;margin:0 0 6px;">Plagiarism %</p>
+              <h3 style="color:{% if plagiarism_percentage > 50 %}#ef4444{% elif plagiarism_percentage > 30 %}#f59e0b{% else %}#10b981{% endif %};font-size:28px;font-weight:700;margin:0;">
+                {{ plagiarism_percentage|round(1) }}%
+              </h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submission File Card -->
+      <div class="card" style="padding:24px;margin-bottom:24px;">
+        <h3 style="margin-top:0;margin-bottom:16px;color:var(--text);font-size:16px;font-weight:700;">Submitted File</h3>
+        {% if submission.file_name %}
+        <div style="background:var(--primary-soft);padding:16px;border-radius:8px;display:flex;align-items:center;gap:16px;">
+          <div style="background:var(--primary);color:white;width:50px;height:50px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;">
+            📄
+          </div>
+          <div style="flex:1;">
+            <p style="color:var(--text);font-weight:600;margin:0 0 4px;">{{ submission.file_name }}</p>
+            <p style="color:var(--text-muted);font-size:12px;margin:0;">File attached for plagiarism check</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a href="/view-file/{{ submission.id }}" class="btn" target="_blank" style="background:var(--info);color:white;padding:8px 16px;border-radius:6px;font-weight:600;text-decoration:none;display:inline-block;">View</a>
+            <a href="/download/{{ submission.id }}" class="btn" style="background:var(--primary);color:white;padding:8px 16px;border-radius:6px;font-weight:600;text-decoration:none;display:inline-block;">Download</a>
+          </div>
+        </div>
+        {% else %}
+        <div style="background:var(--error-soft);padding:16px;border-radius:8px;color:var(--error);text-align:center;">
+          No file submitted
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Update Marks Section -->
+      <div class="card" style="padding:24px;background:var(--surface);border:2px solid var(--border-light);">
+        <h3 style="margin-top:0;margin-bottom:16px;color:var(--text);font-size:16px;font-weight:700;">Update Marks</h3>
+        <form method="POST" action="/teacher/save-marks" style="display:flex;gap:12px;align-items:flex-end;">
+          <input type="hidden" name="submission_id" value="{{ submission.id }}">
+          
+          <div style="flex:1;min-width:200px;">
+            <label style="display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--text-secondary);">Enter Marks (0-100)</label>
+            <input 
+              type="number" 
+              name="marks" 
+              value="{{ submission.marks or '' }}" 
+              min="0" 
+              max="100" 
+              placeholder="Enter marks" 
+              style="width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-weight:600;"
+              required
+            >
+          </div>
+          
+          <button 
+            type="submit" 
+            class="btn" 
+            style="background:var(--success);color:white;padding:12px 24px;border-radius:6px;font-weight:600;cursor:pointer;transition:var(--transition);border:none;font-size:14px;"
+            onmouseover="this.style.background='var(--success)';this.style.opacity='0.9'"
+            onmouseout="this.style.background='var(--success)';this.style.opacity='1'"
+          >
+            💾 Save Marks
+          </button>
+        </form>
+      </div>
+
+      <!-- Back Button -->
+      <div style="margin-top:24px;">
+        <a href="/teacher/marks" class="btn" style="background:var(--text-muted);color:white;padding:10px 20px;border-radius:6px;font-weight:600;text-decoration:none;display:inline-block;">← Back to Marks Management</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<style>
+  .btn {
+    outline: none;
+    border: none;
+  }
+  
+  .btn:active {
+    transform: scale(0.98);
+  }
+</style>
+{% endblock %}

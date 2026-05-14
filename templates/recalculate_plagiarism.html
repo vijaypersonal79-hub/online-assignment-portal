@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Recalculate Plagiarism Scores{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">Recalculate Plagiarism Scores</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <strong>⚠️ Important:</strong> This will recalculate plagiarism detection for all existing submissions using the new dynamic algorithm.
+                    </div>
+
+                    <div class="summary-info mb-4 p-3 bg-light rounded">
+                        <p><strong>Submissions to process:</strong> <span class="badge badge-primary">{{ total_submissions }}</span></p>
+                        <p><strong>Algorithm:</strong> Dynamic scoring (TF-IDF 40% + Exact Match 35% + Sentence-level 25%)</p>
+                        <p><strong>Expected result:</strong> Realistic percentages (0-100%) instead of fixed values</p>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <h6>What happens:</h6>
+                        <ul class="mb-0">
+                            <li>All submissions will be compared against other submissions in the same assignment</li>
+                            <li>Plagiarism scores will be recalculated using the new dynamic algorithm</li>
+                            <li>Scores will show realistic percentages (e.g., 12%, 34%, 67%, 91%)</li>
+                            <li>This process may take a few minutes for large datasets</li>
+                            <li>Original submissions will not be modified, only scores updated</li>
+                        </ul>
+                    </div>
+
+                    <form method="POST" class="mt-4">
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-sync-alt"></i> Start Recalculation
+                            </button>
+                            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary btn-lg">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 pt-4 border-top">
+                        <h6>Progress Information:</h6>
+                        <p class="text-muted small">
+                            The recalculation will run in the background. 
+                            You'll see a success message once complete.
+                            Check the console for detailed processing logs.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .summary-info {
+        border-left: 4px solid #ffc107;
+    }
+    .summary-info p {
+        margin-bottom: 0.5rem;
+    }
+    .badge {
+        font-size: 1rem;
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+{% endblock %}

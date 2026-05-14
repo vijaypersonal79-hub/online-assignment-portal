@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Admin Registration{% endblock %}
+{% block content %}
+<div class="login-page signup-page">
+  <section class="login-panel signup-panel">
+    <div class="login-card signup-card">
+      <div class="login-header"><div><h2>Admin Registration</h2><p>Register your college and admin account.</p></div></div>
+      {% if error %}<div class="flash-msg flash-err">{{ error }}</div>{% endif %}
+      <form method="POST" action="{{ url_for('admin_signup') }}" class="login-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-column">
+            <label class="input-group"><span>College Name</span>
+              <input name="college_name" type="text" placeholder="Enter college name" required autocomplete="off" value="{{ college_name|default('') }}" />
+            </label>
+            <label class="input-group"><span>College Code</span>
+              <input name="college_code" type="text" placeholder="Unique college code" required autocomplete="off" value="{{ college_code|default('') }}" />
+            </label>
+            <label class="input-group"><span>College Address</span>
+              <textarea name="college_address" placeholder="College address" required autocomplete="off">{{ college_address|default('') }}</textarea>
+            </label>
+          </div>
+          <div class="form-column">
+            <label class="input-group"><span>Admin Name</span>
+              <input name="admin_name" type="text" placeholder="Admin full name" required autocomplete="off" value="{{ admin_name|default('') }}" />
+            </label>
+            <label class="input-group"><span>Admin Email</span>
+              <input name="admin_email" type="email" placeholder="Admin email" required autocomplete="off" value="{{ admin_email|default('') }}" />
+            </label>
+            <label class="input-group"><span>Phone Number (10 digits)</span>
+              <input name="phone" type="text" placeholder="Your 10-digit phone number" maxlength="10" pattern="[0-9]{10}" title="Phone must be exactly 10 numbers" autocomplete="off" value="{{ phone|default('') }}" />
+            </label>
+            <label class="input-group"><span>Password</span>
+              <div class="input-field">
+                <input name="password" type="password" placeholder="Create a password" required autocomplete="new-password" id="password-input"/>
+                <button type="button" class="eye-toggle" aria-label="Toggle password visibility" id="password-eye">👁️</button>
+              </div>
+            </label>
+            <label class="input-group"><span>Confirm Password</span>
+              <div class="input-field">
+                <input name="confirm_password" type="password" placeholder="Confirm password" required autocomplete="new-password" id="confirm-password-input"/>
+                <button type="button" class="eye-toggle" aria-label="Toggle password visibility" id="confirm-password-eye">👁️</button>
+              </div>
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-wide">Register Admin</button>
+        <p class="signup-text">Already have an account? <a href="/">Login here</a></p>
+      </form>
+      <div id="validation-messages" style="margin-top: 15px;"></div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .input-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .input-field input {
+    flex: 1;
+  }
+  .eye-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 0 8px;
+    position: absolute;
+    right: 8px;
+  }
+  .eye-toggle:hover {
+    opacity: 0.7;
+  }
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 60px;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+  }
+  .validation-error {
+    color: #d9534f;
+    font-size: 13px;
+    margin-top: 5px;
+    padding: 8px;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    display: none;
+  }
+  .validation-error.show {
+    display: block;
+  }
+</style>
+
+<script>
+  const phoneInput = document.querySelector('input[name="phone"]');
+  const passwordInput = document.getElementById('password-input');
+  const confirmPasswordInput = document.getElementById('confirm-password-input');
+  const eyeToggle = document.getElementById('password-eye');
+  const confirmEyeToggle = document.getElementById('confirm-password-eye');
+  const validationMessages = document.getElementById('validation-messages');
+  
+  // Phone Number - Only 10 numbers allowed
+  phoneInput.addEventListener('input', function() {
+    let value = this.value;
+    let cleaned = value.replace(/[^0-9]/g, '');
+    
+    if (cleaned.length > 10) {
+      cleaned = cleaned.substring(0, 10);
+    }
+    
+    if (cleaned !== value) {
+      this.value = cleaned;
+    }
+    
+    if (cleaned.length > 0 && cleaned.length < 10) {
+      showMessage('phoneError', `⚠️ Phone must be exactly 10 digits (${cleaned.length}/10)`);
+    } else if (cleaned.length === 10) {
+      hideMessage('phoneError');
+    }
+  });
+  
+  // Password eye toggle
+  if (eyeToggle && passwordInput) {
+    eyeToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      const visible = passwordInput.type === 'text';
+      passwordInput.type = visible ? 'password' : 'text';
+      eyeToggle.textContent = visible ? '👁️' : '🙈';
+    });
+  }
+  
+  // Confirm Password eye toggle
+  if (confirmEyeToggle && confirmPasswordInput) {
+    confirmEyeToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      const visible = confirmPasswordInput.type === 'text';
+      confirmPasswordInput.type = visible ? 'password' : 'text';
+      confirmEyeToggle.textContent = visible ? '👁️' : '🙈';
+    });
+  }
+  
+  function showMessage(id, message) {
+    let msgDiv = document.getElementById(id);
+    if (!msgDiv) {
+      msgDiv = document.createElement('div');
+      msgDiv.id = id;
+      msgDiv.className = 'validation-error';
+      validationMessages.appendChild(msgDiv);
+    }
+    msgDiv.textContent = message;
+    msgDiv.classList.add('show');
+    
+    setTimeout(() => {
+      msgDiv.classList.remove('show');
+    }, 3000);
+  }
+  
+  function hideMessage(id) {
+    let msgDiv = document.getElementById(id);
+    if (msgDiv) {
+      msgDiv.classList.remove('show');
+    }
+  }
+</script>
+
+{% endblock %}
+

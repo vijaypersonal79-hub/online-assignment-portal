@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Pending Submissions{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('pending') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Pending</p><h1>Pending Submissions</h1></div>
+      <div class="dashboard-user"><a href="/teacher/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    <form method="GET" style="display:flex;gap:12px;margin-bottom:20px;">
+      <select name="course" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- All Courses --</option>
+        {% for c in available_courses %}
+        <option {% if course==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="semester" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- All Semesters --</option>
+        {% for s in available_semesters %}
+        <option {% if semester==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div class="card">
+      {% if pending %}
+      <table><thead><tr><th>S.No</th><th>Name</th><th>Course</th><th>Semester</th><th>Subject</th><th>Reg No</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for p in pending %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ p.student_name }}</td>
+          <td>{{ p.course or '-' }}</td>
+          <td>{{ p.semester }}</td>
+          <td>{{ p.subject or p.assignment_title or '-' }}</td>
+          <td>{{ p.reg_no }}</td>
+          <td><a href="/teacher/check-assignment?sid={{ p.id }}" class="btn btn-primary btn-small">Check & Grade</a></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><span class="icon">⏳</span><h4>No pending submissions</h4><p>All submissions have been graded.</p></div>
+      {% endif %}
+    </div>
+  </div></main>
+</div>
+{% endblock %}

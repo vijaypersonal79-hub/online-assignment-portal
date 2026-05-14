@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>📚 Add Approved Source Material</h2>
+    <p class="text-muted">Add syllabus, textbook content, or notes that students are allowed to reference</p>
+
+    <div class="row mt-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Assignment: {{ assignment.title }}</h5>
+                    <p class="text-muted">{{ assignment.description[:100] }}...</p>
+
+                    <hr>
+
+                    <form method="POST" class="mt-4">
+                        <div class="form-group mb-3">
+                            <label for="source_type">Source Type:</label>
+                            <select name="source_type" id="source_type" class="form-control" required>
+                                <option value="syllabus">📖 Syllabus</option>
+                                <option value="textbook">📕 Textbook Content</option>
+                                <option value="notes">📝 Class Notes</option>
+                                <option value="reference">🔗 Reference Material</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="title">Title/Source Name:</label>
+                            <input type="text" name="title" id="title" class="form-control" placeholder="e.g., Python Basics Chapter 5" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="content">Content:</label>
+                            <textarea name="content" id="content" class="form-control" rows="8" placeholder="Paste the syllabus or reference material content here..." required></textarea>
+                            <small class="text-muted">This content will NOT be flagged as plagiarism</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">✅ Add Approved Source</button>
+                        <a href="{{ url_for('teacher_view_assignment', assignment_id=assignment.id) }}" class="btn btn-secondary">❌ Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5>💡 How it Works:</h5>
+                    <ul>
+                        <li>Add content that students can reference</li>
+                        <li>If a student's answer matches this content by 70%+, it's marked as "Approved Source Match"</li>
+                        <li>Only actual plagiarism (student-to-student copying) gets flagged</li>
+                        <li>Students won't get unfair plagiarism scores for using allowed material</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Existing Approved Sources -->
+    {% if sources %}
+    <div class="card mt-5">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">✅ Approved Sources for This Assignment</h5>
+        </div>
+        <div class="card-body">
+            {% for source in sources %}
+            <div class="border-bottom pb-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6>
+                            {% if source.source_type == 'syllabus' %}📖{% elif source.source_type == 'textbook' %}📕{% elif source.source_type == 'notes' %}📝{% else %}🔗{% endif %}
+                            {{ source.title }}
+                        </h6>
+                        <small class="text-muted">Added: {{ source.created_at }}</small>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-danger" onclick="deleteSource({{ source.id }})">🗑️ Delete</a>
+                </div>
+                <p class="text-muted mt-2" style="white-space: pre-wrap; max-height: 100px; overflow-y: auto;">{{ source.content[:200] }}...</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function deleteSource(sourceId) {
+    if (confirm('Delete this approved source?')) {
+        // Add delete functionality here
+        alert('Delete functionality coming soon');
+    }
+}
+</script>
+
+<style>
+    .container {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .card {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}

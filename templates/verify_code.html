@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Verify Reset Code - Assignment Portal{% endblock %}
+{% block content %}
+<div class="login-page">
+  <section class="login-panel" style="padding:80px 0;">
+    <div class="login-card" style="max-width:420px;margin:0 auto;">
+      <div class="login-header">
+        <div><h2>Verify OTP</h2><p>Enter the 6-digit OTP sent to your Gmail address.</p></div>
+      </div>
+      {% if message %}<div class="flash-msg flash-err">{{ message }}</div>{% endif %}
+      <form method="POST" class="login-form">
+        <label class="input-group"><span>Email</span>
+          <input name="email" type="email" value="{{ email or '' }}" placeholder="you@gmail.com" required />
+        </label>
+        <label class="input-group"><span>OTP Code</span>
+          <input name="code" type="text" placeholder="Enter 6-digit OTP" maxlength="6" required />
+        </label>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px 0;border-radius:999px;">Verify OTP</button>
+      </form>
+      <p style="margin-top:16px;color:var(--text-secondary);font-size:0.95rem;"><a href="{{ url_for('forgot_password') }}">Back to request new code</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

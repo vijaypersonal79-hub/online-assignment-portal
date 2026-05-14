@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Student Details{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('students') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Students</p><h1>Student Details</h1></div>
+      <div class="dashboard-user"><a href="/teacher/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    <form method="GET" style="display:flex;gap:12px;margin-bottom:20px;">
+      <select name="course" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- Select Course --</option>
+        {% for c in available_courses %}
+        <option {% if course==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <select name="semester" onchange="this.form.submit()" style="padding:8px;border-radius:6px;border:1px solid #ddd;">
+        <option value="">-- Select Semester --</option>
+        {% for s in available_semesters %}
+        <option {% if semester==s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div class="card">
+      {% if not course or not semester %}
+      <div class="empty-state"><span class="icon">🎓</span><h4>Select Course and Semester</h4><p>Select both to view students.</p></div>
+      {% elif students %}
+      <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Reg No</th><th>Course</th><th>Semester</th><th>Contact</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ s.name or 'Unnamed' }}</td><td>{{ s.email }}</td>
+          <td>{{ s.reg_no or 'N/A' }}</td><td>{{ s.course or 'N/A' }}</td>
+          <td>{{ s.semester or 'N/A' }}</td><td>{{ s.contact or 'N/A' }}</td>
+          <td>
+            <form method="POST" action="/teacher/students/delete/{{ s.id }}" onsubmit="return confirm('Permanently delete this student and all their data?')">
+              <button class="btn btn-danger btn-small" style="background:#e74c3c;color:#fff;border:none;padding:6px 12px;border-radius:4px;cursor:pointer;">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><span class="icon">🎓</span><h4>No students found</h4><p>No students match this course and semester.</p></div>
+      {% endif %}
+    </div>
+  </div></main>
+</div>
+{% endblock %}

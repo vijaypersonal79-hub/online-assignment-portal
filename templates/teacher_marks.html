@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Teacher Marks & Reports{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('marks') }}
+  <main class="main">
+    <div class="dashboard-shell">
+      <div class="dashboard-header">
+        <div>
+          <p class="page-meta">Marks Management</p>
+          <h1>Student Marks & Reports</h1>
+          <p class="dashboard-description">Manage marks, view plagiarism %, and generate PDF reports.</p>
+        </div>
+        <div class="dashboard-user">
+          <a href="/teacher/profile" style="text-decoration:none;">
+            <div class="avatar" style="cursor:pointer;" title="Profile">{{ u.name[0].upper() }}</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <form method="GET" style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="flex:1;min-width:200px;">
+          <label style="display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--text-secondary);">Select Assignment</label>
+          <select name="assignment_id" onchange="this.form.submit()" style="padding:10px;border-radius:6px;border:1px solid var(--border);width:100%;font-size:14px;">
+            <option value="">-- All Assignments --</option>
+            {% for a in assignments %}
+            <option value="{{ a.id }}" {% if assignment_id|string==a.id|string %}selected{% endif %}>{{ a.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label style="display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--text-secondary);">Select Course</label>
+          <select name="course" onchange="this.form.submit()" style="padding:10px;border-radius:6px;border:1px solid var(--border);width:100%;font-size:14px;">
+            <option value="">-- All Courses --</option>
+            {% for c in available_courses %}
+            <option value="{{ c }}" {% if course==c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="flex:1;min-width:200px;">
+          <label style="display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--text-secondary);">Select Semester</label>
+          <select name="semester" onchange="this.form.submit()" style="padding:10px;border-radius:6px;border:1px solid var(--border);width:100%;font-size:14px;">
+            <option value="">-- All Semesters --</option>
+            {% for s in available_semesters %}
+            <option value="{{ s }}" {% if semester==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </form>
+
+      <!-- Marks Table -->
+      <div class="card">
+        {% if marks_data %}
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:var(--primary-soft);border-bottom:2px solid var(--primary);">
+                <th style="padding:14px;text-align:left;font-weight:600;color:var(--primary);">Student Name</th>
+                <th style="padding:14px;text-align:left;font-weight:600;color:var(--primary);">USN</th>
+                <th style="padding:14px;text-align:left;font-weight:600;color:var(--primary);">Assignment</th>
+                <th style="padding:14px;text-align:center;font-weight:600;color:var(--primary);">Plagiarism %</th>
+                <th style="padding:14px;text-align:center;font-weight:600;color:var(--primary);">Marks</th>
+                <th style="padding:14px;text-align:left;font-weight:600;color:var(--primary);">Submission Date</th>
+                <th style="padding:14px;text-align:center;font-weight:600;color:var(--primary);">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mark in marks_data %}
+              <tr style="border-bottom:1px solid var(--border);transition:var(--transition-fast);" onmouseover="this.style.background='var(--primary-soft)'" onmouseout="this.style.background='white'">
+                <td style="padding:14px;color:var(--text);">
+                  <div style="font-weight:600;">{{ mark['student_name'] }}</div>
+                  <div style="font-size:12px;color:var(--text-muted);">{{ mark['email'] or '-' }}</div>
+                </td>
+                <td style="padding:14px;color:var(--text);">
+                  <span style="background:var(--info-soft);color:var(--info);padding:4px 8px;border-radius:4px;font-weight:600;font-size:13px;">{{ mark['usn'] or '-' }}</span>
+                </td>
+                <td style="padding:14px;color:var(--text);">{{ mark['assignment_title'] }}</td>
+                <td style="padding:14px;text-align:center;">
+                  <span style="background:{% if mark['plagiarism_percentage']|float > 50 %}#fee2e2{% elif mark['plagiarism_percentage']|float > 30 %}#fef3c7{% else %}#d1fae5{% endif %};color:{% if mark['plagiarism_percentage']|float > 50 %}#ef4444{% elif mark['plagiarism_percentage']|float > 30 %}#f59e0b{% else %}#10b981{% endif %};padding:6px 12px;border-radius:4px;font-weight:600;font-size:13px;display:inline-block;">
+                    {{ mark['plagiarism_percentage']|float|round(1) }}%
+                  </span>
+                </td>
+                <td style="padding:14px;text-align:center;">
+                  <form method="POST" action="/teacher/save-marks" style="display:flex;gap:6px;justify-content:center;align-items:center;">
+                    <input type="hidden" name="submission_id" value="{{ mark['submission_id'] }}">
+                    <input type="hidden" name="assignment_id" value="{{ assignment_id }}">
+                    <input type="hidden" name="course" value="{{ course }}">
+                    <input type="hidden" name="semester" value="{{ semester }}">
+                    <input type="number" name="marks" value="{{ mark['marks'] or '' }}" min="0" max="100" placeholder="--" style="width:70px;padding:8px;border:1px solid var(--border);border-radius:4px;text-align:center;font-weight:600;" required>
+                    <button type="submit" class="btn" style="background:var(--primary);color:white;padding:8px 12px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);" onmouseover="this.style.background='var(--primary-dark)'" onmouseout="this.style.background='var(--primary)'">Save</button>
+                  </form>
+                </td>
+                <td style="padding:14px;color:var(--text-muted);font-size:13px;">
+                  {% if mark['submitted_at'] %}
+                    {{ mark['submitted_at'].split(' ')[0] if mark['submitted_at'] else '-' }}
+                  {% else %}
+                    -
+                  {% endif %}
+                </td>
+                <td style="padding:14px;text-align:center;">
+                  <a href="/teacher/submission-details/{{ mark['submission_id'] }}" class="btn" style="background:var(--info);color:white;padding:6px 10px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;">View</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Summary Section -->
+        <div style="margin-top:24px;padding:20px;background:var(--primary-soft);border-radius:12px;border-left:4px solid var(--primary);">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;">
+            <div>
+              <p style="color:var(--text-muted);font-size:13px;margin-bottom:6px;">Total Students</p>
+              <h3 style="color:var(--primary);font-size:28px;font-weight:700;margin:0;">{{ marks_data|length }}</h3>
+            </div>
+            <div>
+              <p style="color:var(--text-muted);font-size:13px;margin-bottom:6px;">Marks Submitted</p>
+              <h3 style="color:var(--primary);font-size:28px;font-weight:700;margin:0;">{{ submitted_count }}</h3>
+            </div>
+            <div>
+              <p style="color:var(--text-muted);font-size:13px;margin-bottom:6px;">Average Marks</p>
+              <h3 style="color:var(--primary);font-size:28px;font-weight:700;margin:0;">{{ avg_marks|round(1) if avg_marks else 0 }}</h3>
+            </div>
+            <div>
+              <p style="color:var(--text-muted);font-size:13px;margin-bottom:6px;">Avg Plagiarism %</p>
+              <h3 style="color:var(--primary);font-size:28px;font-weight:700;margin:0;">{{ avg_plagiarism|round(1) if avg_plagiarism else 0 }}%</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF Generation Section -->
+        <div style="margin-top:24px;padding:20px;background:#f8f9fa;border-radius:12px;">
+          <h3 style="margin-top:0;margin-bottom:16px;color:var(--text);font-size:16px;">Generate PDF Report</h3>
+          <form method="POST" action="/teacher/generate-pdf-report" style="display:flex;gap:12px;flex-wrap:wrap;">
+            <input type="hidden" name="assignment_id" value="{{ assignment_id }}">
+            <input type="hidden" name="course" value="{{ course }}">
+            <input type="hidden" name="semester" value="{{ semester }}">
+            
+            <div>
+              <label style="display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--text-secondary);">College Name</label>
+              <input type="text" name="college_name" placeholder="e.g., Sri Satya Sai College" value="{{ college_name or '' }}" style="padding:10px;border:1px solid var(--border);border-radius:6px;min-width:220px;font-size:14px;">
+            </div>
+            
+            <div style="flex:1;min-width:200px;">
+              <label style="display:block;margin-bottom:8px;font-weight:600;font-size:14px;color:var(--text-secondary);">Teacher Signature</label>
+              <input type="text" name="teacher_signature" placeholder="e.g., {{ u.name }}" value="{{ u.name }}" style="padding:10px;border:1px solid var(--border);border-radius:6px;width:100%;font-size:14px;">
+            </div>
+            
+            <div style="align-self:flex-end;">
+              <button type="submit" class="btn" style="background:var(--success);color:white;padding:10px 20px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='var(--success)';this.style.opacity='0.9'" onmouseout="this.style.background='var(--success)';this.style.opacity='1'">
+                <span>📄</span> Generate PDF Report
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {% else %}
+        <div class="empty-state" style="text-align:center;padding:60px 20px;">
+          <span style="font-size:48px;display:block;margin-bottom:16px;">📊</span>
+          <h4 style="color:var(--text);font-size:18px;font-weight:600;margin:0 0 8px;">No Submissions Found</h4>
+          <p style="color:var(--text-muted);margin:0;">
+            {% if require_filters %}
+              Please select an assignment, course, and semester to view the submission list.
+            {% else %}
+              No submissions match the selected assignment, course, and semester.
+            {% endif %}
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+
+<style>
+  .btn {
+    outline: none;
+    border: none;
+  }
+  
+  .btn:active {
+    transform: scale(0.98);
+  }
+  
+  table tr:last-child {
+    border-bottom: none;
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_sidebar %}
+{% block title %}Admin Profile{% endblock %}
+{% block content %}
+<div class="page">
+  {{ admin_sidebar('profile') }}
+  <main class="main">
+    <div class="dashboard-shell">
+      <div class="dashboard-header">
+        <div>
+          <p class="page-meta">Profile Settings</p>
+          <h1>My Profile</h1>
+          <p class="dashboard-description">Update your personal information and password.</p>
+        </div>
+      </div>
+
+      {% if error %}
+      <div class="flash-msg flash-err">{{ error }}</div>
+      {% endif %}
+
+      <div class="profile-grid">
+        <div class="card">
+          <div class="section-title"><h4>Personal Information</h4></div>
+          <form method="POST" class="profile-form">
+            <input type="hidden" name="action" value="profile">
+            <label class="input-group">
+              <span>Full Name</span>
+              <input name="name" type="text" value="{{ u.name }}" required>
+            </label>
+            <label class="input-group">
+              <span>Email Address</span>
+              <input name="email" type="email" value="{{ u.email }}" required>
+            </label>
+            <label class="input-group">
+              <span>Contact Number</span>
+              <input name="contact" type="text" value="{{ u.contact or '' }}">
+            </label>
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-title"><h4>Change Password</h4></div>
+          <form method="POST" class="profile-form">
+            <input type="hidden" name="action" value="password">
+            <label class="input-group">
+              <span>Current Password</span>
+              <input name="curr_pass" type="password" required>
+            </label>
+            <label class="input-group">
+              <span>New Password</span>
+              <input name="new_pass" type="password" required>
+            </label>
+            <label class="input-group">
+              <span>Confirm New Password</span>
+              <input name="conf_pass" type="password" required>
+            </label>
+            <button type="submit" class="btn btn-primary">Change Password</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

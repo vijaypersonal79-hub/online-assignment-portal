@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import student_sidebar %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<div class="page">
+  {{ student_sidebar('results') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Results</p><h1>My Results</h1>
+        <p class="dashboard-description">View your graded assignments and teacher feedback.</p></div>
+      <div class="dashboard-user"><a href="/student/profile" style="text-decoration:none;">
+        <div class="avatar" style="cursor:pointer;">{{ u.name[0].upper() }}</div></a></div>
+    </div>
+    <div class="card">
+      {% if grades %}
+      <table><thead><tr><th>#</th><th>Assignment</th><th>Description</th><th>Marks</th><th>Total</th><th>Submitted At</th></tr></thead>
+      <tbody>
+        {% for g in grades %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ g.assignment_title }}</td>
+          <td>{{ g.assignment_description or '-' }}</td>
+          <td style="font-weight:700;color:var(--primary-color);">{{ g.marks }}</td>
+          <td>50</td>
+          <td>{{ g.submitted_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+      {% else %}
+      <div class="empty-state"><span class="icon">📊</span><h4>No results yet</h4>
+        <p>Your teacher has not graded any assignments yet. Check back later.</p></div>
+      {% endif %}
+    </div>
+  </div></main>
+</div>
+{% endblock %}

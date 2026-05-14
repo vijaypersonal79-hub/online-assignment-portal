@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_sidebar %}
+{% block title %}Submissions Management{% endblock %}
+{% block content %}
+<div class="page">
+  {{ admin_sidebar('submissions') }}
+  <main class="main">
+    <div class="dashboard-shell">
+      <div class="dashboard-header">
+        <div>
+          <p class="page-meta">Submissions Management</p>
+          <h1>All Submissions</h1>
+          <p class="dashboard-description">View and manage all student submissions.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><h4>Submissions List</h4><small>All submissions in the system</small></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Assignment</th>
+                <th>Subject</th>
+                <th>Course</th>
+                <th>Semester</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Plagiarism</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in submissions %}
+              <tr>
+                <td>{{ s.student_name }}<br><small>{{ s.student_email }}</small></td>
+                <td>{{ s.assignment_title }}</td>
+                <td>{{ s.subject }}</td>
+                <td>{{ s.course }}</td>
+                <td>{{ s.semester }}</td>
+                <td>{{ s.submitted_at }}</td>
+                <td><span class="badge-pill {% if s.is_graded %}green{% else %}orange{% endif %}">{{ 'Graded' if s.is_graded else 'Pending' }}</span></td>
+                <td>
+                  {% if s.plagiarism_score is not none %}
+                  <span class="badge-pill {% if s.plagiarism_score >= 60 %}red{% elif s.plagiarism_score >= 20 %}yellow{% else %}green{% endif %}">
+                    {{ "%.1f"|format(s.plagiarism_score) }}%
+                  </span>
+                  {% if s.ai_score is not none %}
+                  <br><small>AI: {{ "%.0f"|format(s.ai_score) }}%</small>
+                  {% if s.ai_feedback %}
+                  <br><small style="color: #666; font-size: 10px;">{{ s.ai_feedback }}</small>
+                  {% endif %}
+                  {% endif %}
+                  {% else %}
+                  -
+                  {% endif %}
+                </td>
+                <td>
+                  <a href="/download/{{ s.id }}" class="btn btn-sm btn-primary">Download</a>
+                  <form method="POST" action="/admin/submissions/delete/{{ s.id }}" style="display:inline;margin-left:8px;" onsubmit="return confirm('Are you sure you want to delete this submission?')">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if not submissions %}
+        <div class="empty-state"><span class="icon">📄</span><h4>No submissions found</h4></div>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

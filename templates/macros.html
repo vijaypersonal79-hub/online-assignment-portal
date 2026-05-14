@@ -1,0 +1,44 @@
+{% macro teacher_sidebar(active='') %}
+<aside class="sidebar">
+  <h2>Teacher Dashboard</h2>
+  <ul class="nav-list">
+    <li class="nav-item"><a class="nav-link {% if active=='dashboard' %}sidebar-active{% endif %}" href="/teacher/dashboard">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='assignments' %}sidebar-active{% endif %}" href="/teacher/assignments">Assignments</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='create' %}sidebar-active{% endif %}" href="/teacher/create-assignment">Create Assignment</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='submissions' %}sidebar-active{% endif %}" href="/teacher/view-submissions">View Submissions</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='pending' %}sidebar-active{% endif %}" href="/teacher/pending-submissions">Pending Submissions</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='marks' %}sidebar-active{% endif %}" href="/teacher/marks">Marks & Reports</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='students' %}sidebar-active{% endif %}" href="/teacher/student-details">Student Details</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='profile' %}sidebar-active{% endif %}" href="/teacher/profile">Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+  </ul>
+</aside>
+{% endmacro %}
+
+{% macro student_sidebar(active='') %}
+<aside class="sidebar">
+  <h2>Student Portal</h2>
+  <ul class="nav-list">
+    <li class="nav-item"><a class="nav-link {% if active=='dashboard' %}sidebar-active{% endif %}" href="/student/dashboard">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='assignments' %}sidebar-active{% endif %}" href="/student/assignments">Assignments</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='results' %}sidebar-active{% endif %}" href="/student/results">My Results</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='profile' %}sidebar-active{% endif %}" href="/student/profile">Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+  </ul>
+</aside>
+{% endmacro %}
+
+{% macro admin_sidebar(active='') %}
+<aside class="sidebar">
+  <h2>Admin Dashboard</h2>
+  <ul class="nav-list">
+    <li class="nav-item"><a class="nav-link {% if active=='dashboard' %}sidebar-active{% endif %}" href="/admin/dashboard">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='users' %}sidebar-active{% endif %}" href="/admin/users">Users</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='assignments' %}sidebar-active{% endif %}" href="/admin/assignments">Assignments</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='submissions' %}sidebar-active{% endif %}" href="/admin/submissions">Submissions</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='grades' %}sidebar-active{% endif %}" href="/admin/grades">Grades</a></li>
+    <li class="nav-item"><a class="nav-link {% if active=='profile' %}sidebar-active{% endif %}" href="/admin/profile">Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+  </ul>
+</aside>
+{% endmacro %}

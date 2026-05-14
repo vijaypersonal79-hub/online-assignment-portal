@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "macros.html" import teacher_sidebar %}
+{% block title %}Teacher Profile{% endblock %}
+{% block content %}
+<div class="page">
+  {{ teacher_sidebar('profile') }}
+  <main class="main"><div class="dashboard-shell">
+    <div class="dashboard-header">
+      <div><p class="page-meta">Account</p><h1>Teacher Profile</h1></div>
+      <div class="dashboard-user"><div class="avatar">{{ u.name[0].upper() }}</div></div>
+    </div>
+    {% if error %}<div class="flash-msg flash-err">{{ error }}</div>{% endif %}
+
+    <div class="grid-2">
+      <!-- Profile Info Card -->
+      <div class="card">
+        <div class="section-title"><h4>Profile Information</h4></div>
+        <form method="POST">
+          <input type="hidden" name="action" value="profile"/>
+          <div style="display:grid;gap:14px;">
+            <label class="input-group"><span>Full Name</span>
+              <input name="name" type="text" value="{{ u.name or '' }}" required/></label>
+            <label class="input-group"><span>Email</span>
+              <input name="email" type="email" value="{{ u.email or '' }}" required/></label>
+            <label class="input-group"><span>Contact</span>
+              <input name="contact" type="text" value="{{ u.contact or '' }}"/></label>
+            <label class="input-group"><span>Employee ID</span>
+              <input name="emp_id" type="text" value="{{ tp.emp_id if tp else '' }}"/></label>
+            <label class="input-group"><span>Department</span>
+              <input name="dept" type="text" value="{{ tp.dept if tp else '' }}"/></label>
+            <label class="input-group"><span>Courses</span>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                {% set selected_courses = (tp.courses or '').split(',') if tp else [] %}
+                <label><input type="checkbox" name="courses" value="BCA" {% if 'BCA' in selected_courses %}checked{% endif %}> BCA</label>
+                <label><input type="checkbox" name="courses" value="BBA" {% if 'BBA' in selected_courses %}checked{% endif %}> BBA</label>
+                <label><input type="checkbox" name="courses" value="IHM" {% if 'IHM' in selected_courses %}checked{% endif %}> IHM</label>
+                <label><input type="checkbox" name="courses" value="MCA" {% if 'MCA' in selected_courses %}checked{% endif %}> MCA</label>
+                <label><input type="checkbox" name="courses" value="BSc" {% if 'BSc' in selected_courses %}checked{% endif %}> BSc</label>
+              </div>
+            </label>
+            <label class="input-group"><span>Semesters</span>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                {% set selected_sems = (tp.sems or '').split(',') if tp else [] %}
+                <label><input type="checkbox" name="sems" value="1st Semester" {% if '1st Semester' in selected_sems %}checked{% endif %}> 1st Semester</label>
+                <label><input type="checkbox" name="sems" value="2nd Semester" {% if '2nd Semester' in selected_sems %}checked{% endif %}> 2nd Semester</label>
+                <label><input type="checkbox" name="sems" value="3rd Semester" {% if '3rd Semester' in selected_sems %}checked{% endif %}> 3rd Semester</label>
+                <label><input type="checkbox" name="sems" value="4th Semester" {% if '4th Semester' in selected_sems %}checked{% endif %}> 4th Semester</label>
+                <label><input type="checkbox" name="sems" value="5th Semester" {% if '5th Semester' in selected_sems %}checked{% endif %}> 5th Semester</label>
+                <label><input type="checkbox" name="sems" value="6th Semester" {% if '6th Semester' in selected_sems %}checked{% endif %}> 6th Semester</label>
+              </div>
+            </label>
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Change Password Card -->
+      <div class="card">
+        <div class="section-title"><h4>Change Password</h4></div>
+        <form method="POST">
+          <input type="hidden" name="action" value="password"/>
+          <div style="display:grid;gap:14px;">
+            <label class="input-group"><span>New Password</span>
+              <input name="new_pass" type="password" placeholder="Enter new password" required/></label>
+            <label class="input-group"><span>Confirm Password</span>
+              <input name="conf_pass" type="password" placeholder="Confirm new password" required/></label>
+            <button class="btn btn-secondary" type="submit">Update Password</button>
+          </div>
+        </form>
+
+        <div class="section-title" style="margin-top:28px;"><h4>Current Info</h4></div>
+        <div class="list-card">
+          <div class="list-item"><div class="meta"><strong>Name</strong><small>{{ u.name }}</small></div></div>
+          <div class="list-item"><div class="meta"><strong>Email</strong><small>{{ u.email }}</small></div></div>
+          <div class="list-item"><div class="meta"><strong>Role</strong><small>Teacher</small></div></div>
+          {% if tp %}
+          <div class="list-item"><div class="meta"><strong>Department</strong><small>{{ tp.dept or 'Not set' }}</small></div></div>
+          <div class="list-item"><div class="meta"><strong>Courses</strong><small>{{ tp.courses or 'Not set' }}</small></div></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div></main>
+</div>
+{% endblock %}
